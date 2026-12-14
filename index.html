@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>ZY · Private Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="is-locked">
+
+  <!-- 完全匿名的私人展厅玄关密码锁屏 -->
+  <section class="lock-gate" id="lockGate" aria-label="私密作品集访问验证">
+    <div class="lock-backdrop-pattern" aria-hidden="true"></div>
+    <div class="lock-card">
+      <div class="lock-monogram">ZY</div>
+      <div class="lock-kicker">PRIVATE PORTFOLIO &amp; ARCHIVE</div>
+      <h1 class="lock-title">私人作品集与履历展厅</h1>
+      <p class="lock-desc">为保护设计方案版权与个人隐私，本站点所有文字及全部项目图册均已通过 <strong>AES-256-GCM</strong> 端到端强加密存储，请输入访问密码解锁完整内容。</p>
+
+      <form class="lock-form" id="lockForm" autocomplete="off">
+        <div class="lock-input-wrap">
+          <input
+            type="password"
+            id="passwordInput"
+            class="lock-input"
+            placeholder="请输入访问密码"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button type="button" class="lock-eye-btn" id="togglePwdBtn" aria-label="显示或隐藏密码">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+
+        <button type="submit" class="lock-submit-btn" id="unlockBtn">
+          <span class="lock-btn-text">验证并解锁展厅</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+
+        <p class="lock-error" id="lockError" role="alert" aria-live="assertive"></p>
+      </form>
+
+      <div class="lock-footnote">
+        <span>End-to-End Encrypted · PBKDF2-SHA256</span>
+        <span>·</span>
+        <span>仅供受邀面试官与合作伙伴浏览</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 解锁后动态注入渲染的完整主站点容器（未输入正确密码前完全为空） -->
+  <div id="appShell" class="app-shell" hidden></div>
+
+  <!-- 作品集沉浸式画册模态框（支持单页精览与全页网格总览切换） -->
+  <div class="modal-backdrop" id="caseModalBackdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="case-modal" id="caseModal">
+      <div class="case-topbar">
+        <div class="case-topbar-left">
+          <span class="case-topbar-badge" id="caseTopBadge"></span>
+          <h3 class="case-topbar-title" id="caseTopTitle"></h3>
+        </div>
+        <div class="case-topbar-right">
+          <div class="view-mode-switch" role="tablist" aria-label="画册浏览模式">
+            <button type="button" class="mode-btn is-active" id="modeSingleBtn" role="tab" aria-selected="true">单页精览</button>
+            <button type="button" class="mode-btn" id="modeGridBtn" role="tab" aria-selected="false">全页总览</button>
+          </div>
+          <button type="button" class="modal-close-inline" id="caseModalClose" aria-label="关闭画册">×</button>
+        </div>
+      </div>
+
+      <!-- 模式 A：单页精览 + 右侧策展解析 -->
+      <div class="case-body-single" id="caseSingleView">
+        <div class="case-stage">
+          <div class="case-main-img-wrap">
+            <button type="button" class="stage-nav stage-nav--prev" id="casePrevBtn" aria-label="上一页">‹</button>
+            <div class="stage-img-box">
+              <div class="img-spinner" id="caseMainSpinner"></div>
+              <img id="caseMainImg" alt="" />
+            </div>
+            <button type="button" class="stage-nav stage-nav--next" id="caseNextBtn" aria-label="下一页">›</button>
+          </div>
+          <div class="case-caption-bar">
+            <span id="caseImgCaption"></span>
+            <div class="case-jump-bar">
+              <span id="caseImgCounter"></span>
+            </div>
+          </div>
+          <div class="case-thumbs" id="caseThumbs"></div>
+        </div>
+
+        <aside class="case-info" id="caseInfo"></aside>
+      </div>
+
+      <!-- 模式 B：全页缩略网格总览（方便 20-79 页完整方案一眼纵览并直达任意一页） -->
+      <div class="case-body-grid" id="caseGridView" hidden>
+        <div class="case-grid-head">
+          <span id="caseGridSummary"></span>
+          <span>点击任意页面立即进入高清大图精览</span>
+        </div>
+        <div class="case-pages-grid" id="casePagesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 摄影作品全屏暗房赏片灯箱 -->
+  <div class="modal-backdrop" id="photoModalBackdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="photo-modal" id="photoModal">
+      <button type="button" class="modal-close" id="photoModalClose" aria-label="关闭赏片">×</button>
+      <div class="photo-modal-stage">
+        <button type="button" class="stage-nav stage-nav--prev" id="photoPrevBtn" aria-label="上一幅">‹</button>
+        <div class="stage-img-box">
+          <div class="img-spinner" id="photoMainSpinner"></div>
+          <img id="photoMainImg" alt="" />
+        </div>
+        <button type="button" class="stage-nav stage-nav--next" id="photoNextBtn" aria-label="下一幅">›</button>
+      </div>
+      <div class="photo-modal-bar">
+        <div>
+          <h3 id="photoModalTitle"></h3>
+          <p id="photoModalNote"></p>
+        </div>
+        <div class="photo-modal-right">
+          <span class="photo-modal-counter" id="photoModalCounter"></span>
+          <div class="photo-palette" id="photoModalPalette"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "alg" : "AES-256-GCM",
+  "blobs" : 599,
+  "iterations" : 120000,
+  "kdf" : "PBKDF2-SHA256",
+  "salt" : "iRklYcZ4TeNCK\/uITHeUxg==",
+  "v" : 1
+}
